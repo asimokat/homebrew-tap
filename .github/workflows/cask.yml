@@ -1,0 +1,58 @@
+name: Cask
+
+# Her gönderide ve istekte: cask gerçek bir Mac'te denetlenir, kurulur, sürümü okunur ve kaldırılır.
+# Her gün 05:17 UTC: imzala.net'te yeni sürüm varsa cask güncellenir, aynı denetimden geçerse ana dala yazılır.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cask-${{ github.ref }}
+
+jobs:
+  cask:
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    env:
+      CASK: asimokat/tap/imzala-masaustu
+      HOMEBREW_NO_ENV_HINTS: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Look for a new release
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python3 .github/scripts/surum_guncelle.py
+
+      - name: Audit, install, check version, uninstall
+        run: |
+          brew update --quiet
+          brew tap asimokat/tap "$GITHUB_WORKSPACE"
+          cp Casks/imzala-masaustu.rb "$(brew --repository asimokat/tap)/Casks/imzala-masaustu.rb"
+          brew trust --cask "$CASK"
+          brew style --cask "$CASK"
+          brew audit --cask --online "$CASK"
+          brew install --cask "$CASK"
+          want=$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/imzala-masaustu.rb)
+          got=$(defaults read "/Applications/imzala Masaüstü.app/Contents/Info" CFBundleShortVersionString)
+          echo "cask: $want, app: $got"
+          test "$want" = "$got"
+          brew uninstall --cask "$CASK"
+
+      - name: Save the new version
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          git diff --quiet -- Casks && exit 0
+          surum=$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/imzala-masaustu.rb)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "feat(cask): imzala-masaustu $surum" -- Casks/imzala-masaustu.rb
+          git push

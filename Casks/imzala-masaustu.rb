@@ -1,13 +1,13 @@
 cask "imzala-masaustu" do
   arch arm: "arm64", intel: "x64"
 
-  version "1.2.12"
-  sha256 arm:   "eedce4445084a615b47bbcd11bc37534ad57fb83a11f264aaf44dc684a25f53b",
-         intel: "d31b4056531072ebee6cf8259c100760e4c584f4557c76cbff1170b37f00e74a"
+  version "1.4.31"
+  sha256 arm:   "17ca25109e0d0d73ce1a68a456b0411558ea86998a7bfa18ae6487948d115220",
+         intel: "6b9988357d93b9e972d7842da0644158156cf9624308816975f372ccae495187"
 
   url "https://imzala.net/indir/masaustu/imzala-Masaustu-#{version}-#{arch}.dmg"
   name "imzala Masaüstü"
-  desc "Turkish case-law, statute, UYAP/UDF, and accounting AI desktop app"
+  desc "AI workspace for Turkish case law, legislation and UYAP documents"
   homepage "https://imzala.net/masaustu"
 
   livecheck do
@@ -17,8 +17,7 @@ cask "imzala-masaustu" do
     end
   end
 
-  auto_updates true
-  depends_on macos: ">= :monterey"
+  depends_on macos: :ventura
 
   app "imzala Masaüstü.app"
 
@@ -30,10 +29,12 @@ cask "imzala-masaustu" do
   ]
 
   caveats <<~EOS
-    imzala Masaüstü #{version} şu anda ad-hoc imzalıdır (Apple Developer ID notarization
-    henüz etkinleştirilmemiştir). İlk açılışta macOS Gatekeeper uyarısı görürseniz
-    kurulumu `--no-quarantine` ile yapabilir veya şu komutu çalıştırabilirsiniz:
+    imzala Masaüstü henüz Apple noter onaylı değildir. İlk açılışta macOS engellerse
+    Sistem Ayarları > Gizlilik ve Güvenlik bölümünde "Yine de Aç" düğmesine basın ya da:
 
-      xattr -dr com.apple.quarantine "/Applications/imzala Masaüstü.app"
+      xattr -dr com.apple.quarantine "#{appdir}/imzala Masaüstü.app"
+
+    imzala Masaüstü is not notarized by Apple yet. If macOS blocks the first launch, open
+    System Settings > Privacy & Security and choose "Open Anyway", or run the command above.
   EOS
 end
