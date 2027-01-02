@@ -1,9 +1,9 @@
 cask "imzala-masaustu" do
   arch arm: "arm64", intel: "x64"
 
-  version "1.4.40"
-  sha256 arm:   "bfd0027f9a54971740dcbaab101191d2f98c557cb4f1fd3daff378d47db48b51",
-         intel: "f35e3934a2371993ab6070afa7c751b04ea8dbc471e2d21e7c0c2e27100a1d52"
+  version "1.4.44"
+  sha256 arm:   "30bed08d689a8384436ed03d88a74893281142cb3680d5445773ebdd6af846b3",
+         intel: "9778760ab47e8fb245141b229d997db0f1ce44fe6a5068e1ce210da668af6f3b"
 
   url "https://imzala.net/indir/masaustu/imzala-Masaustu-#{version}-#{arch}.dmg"
   name "imzala Masaüstü"
